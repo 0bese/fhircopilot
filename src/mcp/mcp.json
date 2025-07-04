@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "weather": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "/Users/computer/Documents/Github.nosync/fhircopilot/mcpServer/mcp-server-weather-js/src/index.ts"
+      ]
+    }
+  }
+}

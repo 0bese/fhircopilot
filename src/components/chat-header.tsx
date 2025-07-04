@@ -1,0 +1,116 @@
+"use client";
+import { Settings2, Sun, Moon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+
+import { useTheme } from "next-themes";
+import { useState } from "react";
+import MCPconfigForm from "./mcp-configform";
+
+export function ChatHeader() {
+  const { theme, setTheme } = useTheme();
+  const [popoverOpen, setPopoverOpen] = useState(false);
+
+  return (
+    <div className="absolute right-2 top-2 z-20 flex items-center gap-2 bg-background/80 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-gray-200/50 dark:border-gray-700/50">
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-8 w-8 p-0 text-gray-500/70 dark:text-gray-400/70 hover:text-gray-700 dark:hover:text-gray-300"
+          >
+            <Settings2 className="w-4 h-4" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent
+          side="right"
+          className="w-[600px] sm:w-[600px] overflow-y-auto p-2 bg-gray-50 dark:bg-muted/95"
+        >
+          <SheetHeader className="px-0 py-2">
+            <SheetTitle>Settings</SheetTitle>
+            <SheetDescription>
+              Customize your chat experience and preferences.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="grid gap-6 py-4">
+            <div className="space-y-2">
+              <h4 className="text-sm font-medium">Theme</h4>
+              <div className="flex gap-2">
+                <Button
+                  variant={theme === "light" ? "default" : "outline"}
+                  size="sm"
+                  className="text-xs h-7"
+                  onClick={() => setTheme("light")}
+                >
+                  Light
+                </Button>
+                <Button
+                  variant={theme === "dark" ? "default" : "outline"}
+                  size="sm"
+                  className="text-xs h-7"
+                  onClick={() => setTheme("dark")}
+                >
+                  Dark
+                </Button>
+                <Button
+                  variant={theme === "system" ? "default" : "outline"}
+                  size="sm"
+                  className="text-xs h-7"
+                  onClick={() => setTheme("system")}
+                >
+                  System
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h4 className="text-sm font-medium">MCP</h4>
+              <div className="text-sm text-muted-foreground mb-4">
+                Use Model Context Protocol to provide Agent mode with more
+                tools.
+              </div>
+
+              {/* Configue & Render MCP Servers */}
+              <MCPconfigForm open={popoverOpen} onOpenChange={setPopoverOpen} />
+            </div>
+
+            <div className="space-y-2">
+              <h4 className="text-sm font-medium">Account</h4>
+              <div className="text-sm text-muted-foreground">
+                <p>Kojo Anyane Obese</p>
+                <p>Free Plan</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h4 className="text-sm font-medium">About</h4>
+              <div className="text-sm text-muted-foreground">
+                <p>T3 Chat Interface v1.0</p>
+                <p>Built with Next.js and shadcn/ui</p>
+              </div>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="h-8 w-8 p-0 text-gray-500/70 dark:text-gray-400/70 hover:text-gray-700 dark:hover:text-gray-300"
+        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      >
+        {theme === "dark" ? (
+          <Sun className="w-4 h-4 text-yellow-500/80" />
+        ) : (
+          <Moon className="w-4 h-4" />
+        )}
+      </Button>
+    </div>
+  );
+}
