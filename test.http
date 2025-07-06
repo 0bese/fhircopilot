@@ -4,15 +4,21 @@ POST http://localhost:3000/api/copilot/gemini
 #     "message": "swiss franc"
 # }
 
-{
-    "message": "what is 10gbp to cad?"
-}
-
-
 # {
-#     "message": "what is the weather like: 38.9907° N, 77.0261° W " 
+#     "message": "what is 10gbp to cad?"
 # }
+
+
+{
+    "message": "what is the weather like: 38.9907° N, 77.0261° W " 
+}
 
 # {
 #     "message": "What's my recent 5 gmail emails?"
 # }
+
+###
+
+
+GET https://launch.smarthealthit.org/v/r4/fhir/Patient/2cda5aad-e409-4070-9a15-e1c35c46ed5a
+Authorization: token eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzY29wZSI6InBhdGllbnQvKi4qIHVzZXIvKi4qIGxhdW5jaCBsYXVuY2gvcGF0aWVudCBsYXVuY2gvZW5jb3VudGVyIG9wZW5pZCBmaGlyVXNlciBwcm9maWxlIG9mZmxpbmVfYWNjZXNzIiwiY29kZV9jaGFsbGVuZ2VfbWV0aG9kIjoiUzI1NiIsImNvZGVfY2hhbGxlbmdlIjoibWxtXzBlQ2J5QzBCYTF4WG1KREQ3WVlTZE1XWXcwSi1SLTBEUVJNX2h4VSIsImNvbnRleHQiOnsibmVlZF9wYXRpZW50X2Jhbm5lciI6ZmFsc2UsInNtYXJ0X3N0eWxlX3VybCI6Imh0dHBzOi8vbGF1bmNoLnNtYXJ0aGVhbHRoaXQub3JnL3NtYXJ0LXN0eWxlLmpzb24iLCJwYXRpZW50IjoiMmNkYTVhYWQtZTQwOS00MDcwLTlhMTUtZTFjMzVjNDZlZDVhIiwiZW5jb3VudGVyIjoiMWUzOGI3NzEtZWE4Ny00MzQzLWE1YTgtNjAwMjIzNzRjYmFhIn0sImNsaWVudF9pZCI6IndoYXRldmVyIiwiZmhpclVzZXIiOiJQcmFjdGl0aW9uZXIvNTI5MTkwOTktNmE3YS00NDJjLWIwZDUtMmIwMmMwZGQ0Yjc0IiwiaWF0IjoxNzUxODM4ODkzLCJleHAiOjE3NTE4NDI0OTN9.T-o8dDjrVhCEz2pzK6dQYuRfLXyQwuAtJpoYctedsYA

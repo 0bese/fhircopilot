@@ -118,14 +118,25 @@ export async function POST(request: Request) {
     additionalToolNamePrefix: "mcp",
     useStandardContentBlocks: true,
     mcpServers: {
-      weather: {
+      // weather: {
+      //   transport: "stdio",
+      //   command: "npx",
+      //   args: ["-y", "@h1deya/mcp-server-weather"],
+      // },
+      // "currency-conversion": {
+      //   transport: "sse",
+      //   url: "https://currency-mcp.wesbos.com/sse",
+      // },
+      fhir: {
         transport: "stdio",
-        command: "npx",
-        args: ["-y", "@h1deya/mcp-server-weather"],
-      },
-      "currency-conversion": {
-        transport: "sse",
-        url: "https://currency-mcp.wesbos.com/sse",
+        command: "node",
+        args: [
+          "/Users/computer/Documents/Github.nosync/mcp-fhir/build/index.js",
+        ],
+        env: {
+          FHIR_BASE_URL: process.env.FHIR_BASE_URL!,
+          FHIR_ACCESS_TOKEN: process.env.FHIR_ACCESS_TOKEN!,
+        },
       },
     },
   });
@@ -133,6 +144,7 @@ export async function POST(request: Request) {
   try {
     const mcpTools = await client.getTools();
     console.log("Original MCP tools count:", mcpTools.length);
+    console.log(mcpTools);
 
     // Convert tools to be Gemini-compatible
     const geminiCompatibleTools = createGeminiCompatibleTools(
@@ -163,11 +175,20 @@ export async function POST(request: Request) {
     });
 
     // Run the agent
-    const response = await agent.invoke({
-      messages: [{ role: "user", content: data.message }],
-    });
+    const response = await agent.invoke(
+      { messages: [{ role: "user", content: data.message }] }
+      // { streamMode: "updates" }
+    );
 
-    console.log("Agent response:", response);
+    // for await (const event of response) {
+    //   console.log(event);
+    //   // const lastMsg = event.messages[event.messages.length - 1];
+    //   // if (lastMsg.content) {
+    //   //   console.log(lastMsg.content);
+    //   // }
+    // }
+
+    // console.log("Agent response:", response);
 
     return NextResponse.json({ response }, { status: 200 });
   } catch (error: unknown) {

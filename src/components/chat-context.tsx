@@ -352,20 +352,73 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     setHasActiveConversation(true);
 
     try {
-      const response = await fetch(`/api/copilot/${selectedModel}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: content }),
-      });
+      const response = await fetch(
+        `/api/copilot/${selectedModel === "Gemini 2.5 Flash" ? "gemini" : ""}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: content }),
+        }
+      );
 
       if (!response.ok)
         throw new Error(`HTTP error! status: ${response.status}`);
 
       const data = await response.json();
+
+      // Function to extract content from different message formats
+      const extractContent = (data: any): string => {
+        // Handle the actual response format with messages array
+        if (data.response && data.response.messages) {
+          const messages = data.response.messages;
+
+          // Get the last AI message (the final response)
+          const lastAiMessage = messages
+            .filter((msg: any) => msg.id && msg.id.includes("AIMessage"))
+            .pop();
+
+          if (lastAiMessage && lastAiMessage.kwargs) {
+            const content = lastAiMessage.kwargs.content;
+
+            // Handle string content
+            if (typeof content === "string") {
+              return content;
+            }
+
+            // Handle array content (tool calls)
+            if (Array.isArray(content)) {
+              // For tool calls, we want the final text response, not the tool call
+              // Look for the last AI message with string content
+              const textMessages = messages.filter(
+                (msg: any) =>
+                  msg.id &&
+                  msg.id.includes("AIMessage") &&
+                  typeof msg.kwargs.content === "string"
+              );
+
+              if (textMessages.length > 0) {
+                return textMessages[textMessages.length - 1].kwargs.content;
+              }
+
+              // Fallback: show that a tool was called
+              return "Tool call executed - check the conversation for results.";
+            }
+          }
+        }
+
+        // Handle the original format (if it still exists)
+        if (data.response && data.response.candidates) {
+          return data.response.candidates[0].content.parts[0].text;
+        }
+
+        // Fallback
+        return "No valid response received.";
+      };
+
       const assistantMessage: ChatMessage = {
         id: uuidv4(),
         role: "assistant",
-        content: data.response.candidates[0].content.parts[0].text,
+        content: extractContent(data),
         timestamp: new Date(),
       };
 
