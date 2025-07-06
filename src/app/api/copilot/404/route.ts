@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     // Initialize the connection between client and server with timeout
     try {
       await Promise.race([
-        client.connect(serverParams2),
+        client.connect(serverParams),
         new Promise((_, reject) =>
           setTimeout(() => reject(new Error("Connection timeout")), 10000)
         ),

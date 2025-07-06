@@ -94,7 +94,7 @@ export function ChatSidebar() {
                     )}
                   </div>
                   <div className="space-y-1">
-                    {conversations.map((conv) => (
+                    {conversations.toReversed().map((conv) => (
                       <ConversationItem
                         key={conv.id}
                         conversation={conv}

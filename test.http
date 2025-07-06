@@ -1,5 +1,18 @@
 POST http://localhost:3000/api/copilot/gemini
 
+# {
+#     "message": "swiss franc"
+# }
+
 {
-    "message": "What is 10GBP to CAD" 
+    "message": "what is 10gbp to cad?"
 }
+
+
+# {
+#     "message": "what is the weather like: 38.9907° N, 77.0261° W " 
+# }
+
+# {
+#     "message": "What's my recent 5 gmail emails?"
+# }

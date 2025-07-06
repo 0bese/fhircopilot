@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { createContext, useContext, useState, useEffect, useMemo } from "react";
+import { v4 as uuidv4 } from "uuid";
 
 interface ChatContextType {
   sidebarCollapsed: boolean;
@@ -143,67 +144,6 @@ function filterConversationsBySearch(
   return filteredGroups;
 }
 
-// Simulate AI response
-async function simulateAIResponse(userMessage: string): Promise<string> {
-  // Simulate network delay
-  await new Promise((resolve) =>
-    setTimeout(resolve, 1000 + Math.random() * 2000)
-  );
-
-  // Simple response generation based on user input
-  const responses = [
-    `That's an interesting question about "${userMessage.slice(
-      0,
-      30
-    )}...". Let me think about that.`,
-    `I understand you're asking about "${userMessage.slice(
-      0,
-      30
-    )}...". Here's what I think:`,
-    `Great question! Regarding "${userMessage.slice(0, 30)}...", I'd say:`,
-    `Thanks for asking about "${userMessage.slice(
-      0,
-      30
-    )}...". My perspective is:`,
-  ];
-
-  const randomResponse =
-    responses[Math.floor(Math.random() * responses.length)];
-
-  const elaborations = [
-    "This is a complex topic that requires careful consideration of multiple factors.",
-    "There are several approaches you could take, each with their own benefits and trade-offs.",
-    "Based on current best practices and industry standards, I'd recommend exploring this further.",
-    "This connects to broader concepts in the field and has practical implications for your work.",
-    "Let me break this down into key components to help clarify the concept.",
-  ];
-
-  const randomElaboration =
-    elaborations[Math.floor(Math.random() * elaborations.length)];
-
-  return `${randomResponse}\n\n${randomElaboration}\n\nWould you like me to elaborate on any specific aspect of this topic?`;
-}
-
-// Generate sample messages for conversations
-function generateSampleMessages(conversationTitle: string): ChatMessage[] {
-  const sampleMessages: ChatMessage[] = [
-    {
-      id: "1",
-      role: "user",
-      content: `Can you help me with ${conversationTitle.toLowerCase()}?`,
-      timestamp: new Date(Date.now() - 60000),
-    },
-    {
-      id: "2",
-      role: "assistant",
-      content: `I'd be happy to help you with ${conversationTitle.toLowerCase()}! This is a fascinating topic that involves several key concepts and best practices.\n\nLet me break down the main aspects you should consider:\n\n1. **Core Principles**: Understanding the fundamental concepts is crucial for success.\n2. **Implementation**: Practical steps and methodologies to apply.\n3. **Best Practices**: Industry standards and recommended approaches.\n\nWould you like me to dive deeper into any specific aspect?`,
-      timestamp: new Date(Date.now() - 30000),
-    },
-  ];
-
-  return sampleMessages;
-}
-
 export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [message, setMessage] = useState("");
@@ -219,91 +159,113 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   const [conversations, setConversations] = useState<Conversation[]>([
     {
-      id: 1,
+      id: 18,
       title: "Binary Search Tree Inversion Code",
       date: new Date(),
       pinned: true,
-    },
-    {
-      id: 2,
-      title: "React State Management",
-      date: new Date(Date.now() - 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 3,
-      title: "Machine Learning Basics",
-      date: new Date(Date.now() - 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 4,
-      title: "CSS Grid vs Flexbox",
-      date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 5,
-      title: "JavaScript Promises",
-      date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 6,
-      title: "Database Design",
-      date: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 7,
-      title: "API Development",
-      date: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000),
-    },
-    { id: 8, title: "Docker Containers", date: new Date(2023, 10, 15) },
-    {
-      id: 9,
-      title: "Advanced TypeScript Patterns and Generic Constraints",
-      date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 10,
-      title: "Building Scalable Microservices Architecture",
-      date: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 11,
-      title: "GraphQL vs REST API Design Principles",
-      date: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 12,
-      title: "Modern CSS Layout Techniques",
-      date: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 13,
-      title: "React Performance Optimization",
-      date: new Date(Date.now() - 18 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 14,
-      title: "Node.js Best Practices",
-      date: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 15,
-      title: "Database Indexing Strategies",
-      date: new Date(Date.now() - 35 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: 16,
-      title: "Python Data Analysis with Pandas",
-      date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+      messages: [],
     },
     {
       id: 17,
-      title: "Vue.js Component Architecture",
-      date: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
+      title: "React State Management",
+      date: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      messages: [],
     },
     {
-      id: 18,
+      id: 16,
+      title: "Machine Learning Basics",
+      date: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 15,
+      title: "CSS Grid vs Flexbox",
+      date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 14,
+      title: "JavaScript Promises",
+      date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 13,
+      title: "Database Design",
+      date: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 12,
+      title: "API Development",
+      date: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 11,
+      title: "Docker Containers",
+      date: new Date(2023, 10, 15),
+      messages: [],
+    },
+    {
+      id: 10,
+      title: "Advanced TypeScript Patterns and Generic Constraints",
+      date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 9,
+      title: "Building Scalable Microservices Architecture",
+      date: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 8,
+      title: "GraphQL vs REST API Design Principles",
+      date: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 7,
+      title: "Modern CSS Layout Techniques",
+      date: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 6,
+      title: "React Performance Optimization",
+      date: new Date(Date.now() - 18 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 5,
+      title: "Node.js Best Practices",
+      date: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 4,
+      title: "Database Indexing Strategies",
+      date: new Date(Date.now() - 35 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 3,
+      title: "Python Data Analysis with Pandas",
+      date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 2,
+      title: "Vue.js Component Architecture",
+      date: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
+      messages: [],
+    },
+    {
+      id: 1,
       title: "AWS Lambda Functions",
       date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+      messages: [],
     },
   ]);
 
@@ -332,14 +294,17 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   const deleteConversation = (id: number) => {
     setConversations((prev) => prev.filter((conv) => conv.id !== id));
+    if (selectedConversationId === id) {
+      setSelectedConversationId(null);
+      setHasActiveConversation(false);
+      setChatMessages([]);
+    }
   };
 
   const loadConversation = (id: number) => {
     const conversation = conversations.find((conv) => conv.id === id);
     if (conversation) {
-      // Generate sample messages for the conversation
-      const messages = generateSampleMessages(conversation.title);
-      setChatMessages(messages);
+      setChatMessages(conversation.messages || []);
       setHasActiveConversation(true);
       setMessage("");
       setSelectedConversationId(id);
@@ -350,36 +315,92 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     if (!content.trim()) return;
 
     const userMessage: ChatMessage = {
-      id: Date.now().toString(),
+      id: uuidv4(),
       role: "user",
       content: content.trim(),
       timestamp: new Date(),
     };
 
-    setChatMessages((prev) => [...prev, userMessage]);
+    let conversationId = selectedConversationId;
+
+    // If no conversation is selected, create a new one
+    if (!conversationId) {
+      const newId = Date.now();
+      const newConversation: Conversation = {
+        id: newId,
+        title: content.trim().split(" ").slice(0, 5).join(" "),
+        date: new Date(),
+        messages: [userMessage],
+      };
+      setConversations((prev) => [newConversation, ...prev]);
+      setSelectedConversationId(newId);
+      setChatMessages([userMessage]);
+      conversationId = newId;
+    } else {
+      // Add user message to existing conversation
+      setChatMessages((prev) => [...prev, userMessage]);
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.id === conversationId
+            ? { ...conv, messages: [...(conv.messages || []), userMessage] }
+            : conv
+        )
+      );
+    }
+
     setIsLoading(true);
     setHasActiveConversation(true);
 
     try {
-      const aiResponse = await simulateAIResponse(content);
+      const response = await fetch(`/api/copilot/${selectedModel}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: content }),
+      });
+
+      if (!response.ok)
+        throw new Error(`HTTP error! status: ${response.status}`);
+
+      const data = await response.json();
       const assistantMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
+        id: uuidv4(),
         role: "assistant",
-        content: aiResponse,
+        content: data.response.candidates[0].content.parts[0].text,
         timestamp: new Date(),
       };
 
       setChatMessages((prev) => [...prev, assistantMessage]);
+
+      setConversations((prev) =>
+        prev.map((conv) => {
+          if (conv.id === conversationId) {
+            return {
+              ...conv,
+              messages: [...(conv.messages || []), assistantMessage],
+              date: new Date(), // update recency
+            };
+          }
+          return conv;
+        })
+      );
     } catch (error) {
       console.error("Error getting AI response:", error);
       const errorMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
+        id: uuidv4(),
         role: "assistant",
         content:
-          "I'm sorry, I encountered an error while processing your request. Please try again.",
+          "I'm sorry, I encountered an error while processing your request.",
         timestamp: new Date(),
       };
       setChatMessages((prev) => [...prev, errorMessage]);
+
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.id === conversationId
+            ? { ...conv, messages: [...(conv.messages || []), errorMessage] }
+            : conv
+        )
+      );
     } finally {
       setIsLoading(false);
     }
