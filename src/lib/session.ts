@@ -1,5 +1,4 @@
 // lib/sessions.ts
-import Client from "fhirclient/lib/Client";
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 
@@ -9,7 +8,7 @@ interface SessionPayload {
   idToken: string | undefined;
   patient: string | undefined;
   encounter: string | undefined;
-  fhirUser: string;
+  fhirUser: any;
   scopes: string[];
   expiresAt: number;
   serverUrl: string;
@@ -24,19 +23,22 @@ if (!secretKey) {
 
 const encodedKey = new TextEncoder().encode(secretKey);
 
-export async function encrypt(client: Client): Promise<string> {
-  const tokenData = client.state.tokenResponse;
+export async function encrypt(
+  clientState: any,
+  fhirUser: any
+): Promise<string> {
+  const tokenData = clientState.tokenResponse;
   return new SignJWT({
     accessToken: tokenData?.access_token,
     refreshToken: tokenData?.refresh_token,
     idToken: tokenData?.id_token,
     patient: tokenData?.patient,
     encounter: tokenData?.encounter,
-    fhirUser: client.user.fhirUser,
+    fhirUser: fhirUser,
     scopes: tokenData?.scope?.split(" "),
-    expiresAt: Date.now() + `${tokenData?.expires_in ?? 3600}`,
-    serverUrl: client.state.serverUrl,
-    clientId: client.state.clientId,
+    expiresAt: Date.now() + (tokenData?.expires_in ?? 3600) * 1000,
+    serverUrl: clientState.serverUrl,
+    clientId: clientState.clientId,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -56,13 +58,16 @@ export async function decrypt(session: string): Promise<SessionPayload | null> {
   }
 }
 
-export async function createSession(client: Client): Promise<void> {
-  const session = await encrypt(client);
+export async function createSession(
+  clientState: any,
+  fhirUser: any
+): Promise<void> {
+  const session = await encrypt(clientState, fhirUser);
   const cookieStore = await cookies();
 
   cookieStore.set("fhir_session", session, {
     httpOnly: true,
-    secure: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60, // 1 hour

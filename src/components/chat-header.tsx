@@ -32,73 +32,93 @@ export function ChatHeader() {
         </SheetTrigger>
         <SheetContent
           side="right"
-          className="w-[600px] sm:w-[600px] overflow-y-auto p-2 bg-gray-50 dark:bg-muted/95"
+          className="w-[600px] sm:w-[600px] p-0 flex gap-0 flex-col bg-gray-50 dark:bg-muted/95"
         >
-          <SheetHeader className="px-0 py-2">
+          <SheetHeader className="px-4 py-4 border-b">
             <SheetTitle>Settings</SheetTitle>
             <SheetDescription>
               Customize your chat experience and preferences.
             </SheetDescription>
           </SheetHeader>
-          <div className="grid gap-6 py-4">
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Theme</h4>
-              <div className="flex gap-2">
-                <Button
-                  variant={theme === "light" ? "default" : "outline"}
-                  size="sm"
-                  className="text-xs h-7"
-                  onClick={() => setTheme("light")}
-                >
-                  Light
-                </Button>
-                <Button
-                  variant={theme === "dark" ? "default" : "outline"}
-                  size="sm"
-                  className="text-xs h-7"
-                  onClick={() => setTheme("dark")}
-                >
-                  Dark
-                </Button>
-                <Button
-                  variant={theme === "system" ? "default" : "outline"}
-                  size="sm"
-                  className="text-xs h-7"
-                  onClick={() => setTheme("system")}
-                >
-                  System
-                </Button>
+
+          <div className="flex flex-col flex-grow min-h-0">
+            {/* Theme Section */}
+            <div className="px-4 py-4">
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium text-foreground">Theme</h4>
+                <div className="flex gap-2">
+                  <Button
+                    variant={theme === "light" ? "default" : "outline"}
+                    size="sm"
+                    className="text-xs h-8 px-3"
+                    onClick={() => setTheme("light")}
+                  >
+                    Light
+                  </Button>
+                  <Button
+                    variant={theme === "dark" ? "default" : "outline"}
+                    size="sm"
+                    className="text-xs h-8 px-3"
+                    onClick={() => setTheme("dark")}
+                  >
+                    Dark
+                  </Button>
+                  <Button
+                    variant={theme === "system" ? "default" : "outline"}
+                    size="sm"
+                    className="text-xs h-8 px-3"
+                    onClick={() => setTheme("system")}
+                  >
+                    System
+                  </Button>
+                </div>
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h4 className="text-sm font-medium">MCP</h4>
-              <div className="text-sm text-muted-foreground mb-4">
-                Use Model Context Protocol to provide Agent mode with more
-                tools.
+            {/* MCP Section Header */}
+            <div className="px-4 py-4 border-t">
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-foreground">
+                  MCP Configuration
+                </h4>
+                <p className="text-sm text-muted-foreground">
+                  Use Model Context Protocol to provide Agent mode with more
+                  tools.
+                </p>
               </div>
+            </div>
 
-              {/* Configue & Render MCP Servers */}
+            {/* MCP Configuration Form - Scrollable Area */}
+            <div className="flex-grow overflow-y-auto min-h-0">
               <MCPconfigForm open={popoverOpen} onOpenChange={setPopoverOpen} />
             </div>
 
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">Account</h4>
-              <div className="text-sm text-muted-foreground">
-                <p>Kojo Anyane Obese</p>
-                <p>Free Plan</p>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium">About</h4>
-              <div className="text-sm text-muted-foreground">
-                <p>T3 Chat Interface v1.0</p>
-                <p>Built with Next.js and shadcn/ui</p>
+            {/* Account and About Section */}
+            <div className="px-4 py-4 mt-auto border-t bg-background/50 flex-shrink-0">
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <h4 className="text-sm font-medium text-foreground">
+                    Account
+                  </h4>
+                  <div className="text-sm text-muted-foreground space-y-1">
+                    <p>Kojo Anyane Obese</p>
+                    <p>Free Plan</p>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="text-sm font-medium text-foreground">About</h4>
+                  <div className="text-sm text-muted-foreground space-y-1">
+                    <p>T3 Chat Interface v1.0</p>
+                    <p>Built with Next.js and shadcn/ui</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </SheetContent>
       </Sheet>
+
       <Button
         size="sm"
         variant="ghost"

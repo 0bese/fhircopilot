@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { ArrowUp, ChevronDown, Paperclip } from "lucide-react";
+import { ArrowUp, ChevronDown, Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useChatContext } from "./chat-context";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const models = [
   "Gemini 2.5 Flash",
@@ -34,6 +34,19 @@ export function ChatInput() {
     isLoading,
   } = useChatContext();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const newFiles = Array.from(e.target.files);
+      setFiles((prevFiles) => [...prevFiles, ...newFiles]);
+    }
+  };
+
+  const handleRemoveFile = (index: number) => {
+    setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+  };
 
   const handleSend = () => {
     if (message.trim() && !isLoading) {
@@ -76,6 +89,27 @@ export function ChatInput() {
           {/* Translucent chat input with blur effect */}
           <div className="bg-white/30 dark:bg-background/30 border border-white/20 dark:border-gray-600/20 rounded-2xl shadow-2xl backdrop-blur-lg">
             <div className="p-4">
+              {files.length > 0 && (
+                <div className="flex flex-wrap gap-2 pb-2">
+                  {files.map((file, index) => (
+                    <div
+                      key={index}
+                      className="bg-secondary flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
+                    >
+                      <Paperclip className="size-4" />
+                      <span className="max-w-[120px] truncate">
+                        {file.name}
+                      </span>
+                      <button
+                        onClick={() => handleRemoveFile(index)}
+                        className="hover:bg-secondary/50 rounded-full p-1"
+                      >
+                        <X className="size-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="flex items-end gap-4">
                 <div className="flex-1 py-0.5">
                   <Textarea
@@ -121,11 +155,19 @@ export function ChatInput() {
                     </DropdownMenuContent>
                   </DropdownMenu>
 
+                  <input
+                    type="file"
+                    ref={uploadInputRef}
+                    onChange={handleFileChange}
+                    className="hidden"
+                    multiple
+                  />
                   <Button
                     variant="outline"
                     size="sm"
                     className="h-8 w-8 p-0 rounded-full bg-white/20 dark:bg-gray-700/20 border-white/30 dark:border-gray-600/30 hover:bg-white/30 dark:hover:bg-gray-600/30 text-gray-500/80 dark:text-gray-400/80"
                     disabled={isLoading}
+                    onClick={() => uploadInputRef.current?.click()}
                   >
                     <Paperclip className="w-4 h-4" />
                   </Button>

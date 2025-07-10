@@ -1,14 +1,18 @@
-import { createSession } from "@/lib/session";
+"use server";
 
-export async function signup(state: FormState, formData: FormData) {
-  // Previous steps:
-  // 1. Validate form fields
-  // 2. Prepare data for insertion into database
-  // 3. Insert the user into the database or call an Library API
+import { createSession, deleteSession } from "@/lib/session";
+import { redirect } from "next/navigation";
 
-  // Current steps:
-  // 4. Create user session
-  await createSession(user.id);
-  // 5. Redirect user
-  redirect("/copilot");
+export async function createSessionAction(
+  clientState: any,
+  fhirUser: any,
+  redirectTo: string = "/"
+) {
+  await createSession(clientState, fhirUser);
+  redirect(redirectTo);
+}
+
+export async function logoutAction() {
+  await deleteSession();
+  redirect("/launch");
 }
