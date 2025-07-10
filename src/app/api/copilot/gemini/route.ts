@@ -129,9 +129,9 @@ export async function POST(request: Request) {
       // },
       fhir: {
         transport: "stdio",
-        command: "node",
+        command: "python3",
         args: [
-          "/Users/computer/Documents/Github.nosync/mcp-fhir/build/index.js",
+          "/Users/computer/Documents/Github.nosync/fhir-mcp/fhir_mcp_server.py",
         ],
         env: {
           FHIR_BASE_URL: process.env.FHIR_BASE_URL!,
@@ -147,18 +147,18 @@ export async function POST(request: Request) {
     console.log(mcpTools);
 
     // Convert tools to be Gemini-compatible
-    const geminiCompatibleTools = createGeminiCompatibleTools(
-      mcpTools as MCPTool[]
-    );
-    console.log("Converted tools for Gemini:", geminiCompatibleTools.length);
+    // const geminiCompatibleTools = createGeminiCompatibleTools(
+    //   mcpTools as MCPTool[]
+    // );
+    // console.log("Converted tools for Gemini:", geminiCompatibleTools.length);
 
     // Log the first tool's schema to verify conversion
-    if (geminiCompatibleTools.length > 0) {
-      console.log("Sample converted tool:", {
-        name: geminiCompatibleTools[0].name,
-        description: geminiCompatibleTools[0].description,
-      });
-    }
+    // if (geminiCompatibleTools.length > 0) {
+    //   console.log("Sample converted tool:", {
+    //     name: geminiCompatibleTools[0].name,
+    //     description: geminiCompatibleTools[0].description,
+    //   });
+    // }
 
     // Create the Gemini model
     const model = new ChatGoogleGenerativeAI({
@@ -171,7 +171,7 @@ export async function POST(request: Request) {
     // Create the React agent with converted tools
     const agent = createReactAgent({
       llm: model,
-      tools: geminiCompatibleTools,
+      tools: mcpTools,
     });
 
     // Run the agent
