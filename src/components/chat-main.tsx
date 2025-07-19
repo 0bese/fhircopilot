@@ -6,6 +6,8 @@ import { ChatControls } from "./chat-controls";
 import { ChatMessages } from "./chat-messages";
 import { ChatInput } from "./chat-input";
 
+import Client from "fhirclient/lib/Client";
+
 export function ChatMain() {
   const { chatMessages, message } = useChatContext();
 

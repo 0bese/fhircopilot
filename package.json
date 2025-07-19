@@ -13,6 +13,7 @@
     "@langchain/core": "^0.3.62",
     "@langchain/google-genai": "^0.2.14",
     "@langchain/langgraph": "^0.3.6",
+    "@langchain/langgraph-supervisor": "^0.0.15",
     "@langchain/mcp-adapters": "^0.5.3",
     "@modelcontextprotocol/sdk": "^1.13.3",
     "@radix-ui/react-alert-dialog": "^1.1.14",

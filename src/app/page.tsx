@@ -1,5 +1,12 @@
+"use client";
+
 import { ChatInterface } from "@/components/chat-interface";
+import { FhirClientProvider } from "@/components/fhirClientContext";
 
 export default function Home() {
-  return <ChatInterface />;
+  return (
+    <FhirClientProvider>
+      <ChatInterface />
+    </FhirClientProvider>
+  );
 }

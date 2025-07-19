@@ -3,8 +3,12 @@
 import type React from "react";
 import { createContext, useContext, useState, useEffect, useMemo } from "react";
 import { v4 as uuidv4 } from "uuid";
+import { useClient } from "./fhirClientContext";
+import { handler as fhirHandler } from "../lib/fhir-handler";
+import { fhirclient } from "fhirclient/lib/types";
 
 interface ChatContextType {
+  userName: string;
   sidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   message: string;
@@ -145,6 +149,7 @@ function filterConversationsBySearch(
 }
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
+  const { client } = useClient();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [message, setMessage] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -156,6 +161,37 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [selectedConversationId, setSelectedConversationId] = useState<
     number | null
   >(null);
+  const [userName, setUserName] = useState("");
+
+  useEffect(() => {
+    if (client) {
+      fhirHandler(client)
+        .then((data) => {
+          let userResource: fhirclient.FHIR.Resource | undefined;
+          if (data) {
+            if (data.resourceType === "Bundle") {
+              userResource = data.entry?.[0]?.resource;
+            } else {
+              userResource = data;
+            }
+          }
+
+          const name = (
+            userResource as
+              | fhirclient.FHIR.Patient
+              | fhirclient.FHIR.Practitioner
+          )?.name?.[0];
+          const newUserName = name
+            ? [name.prefix?.join(" "), name.given?.join(" "), name.family]
+                .filter(Boolean)
+                .join(" ")
+                .replace(/\s+/g, " ")
+            : "";
+          setUserName(newUserName);
+        })
+        .catch(console.error);
+    }
+  }, [client]);
 
   const [conversations, setConversations] = useState<Conversation[]>([
     {
@@ -366,47 +402,12 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
       const data = await response.json();
 
-      // Function to extract content from different message formats
       const extractContent = (data: any): string => {
-        // Handle the actual response format with messages array
-        if (data.response && data.response.messages) {
-          const messages = data.response.messages;
-
-          // Get the last AI message (the final response)
-          const lastAiMessage = messages
-            .filter((msg: any) => msg.id && msg.id.includes("AIMessage"))
-            .pop();
-
-          if (lastAiMessage && lastAiMessage.kwargs) {
-            const content = lastAiMessage.kwargs.content;
-
-            // Handle string content
-            if (typeof content === "string") {
-              return content;
-            }
-
-            // Handle array content (tool calls)
-            if (Array.isArray(content)) {
-              // For tool calls, we want the final text response, not the tool call
-              // Look for the last AI message with string content
-              const textMessages = messages.filter(
-                (msg: any) =>
-                  msg.id &&
-                  msg.id.includes("AIMessage") &&
-                  typeof msg.kwargs.content === "string"
-              );
-
-              if (textMessages.length > 0) {
-                return textMessages[textMessages.length - 1].kwargs.content;
-              }
-
-              // Fallback: show that a tool was called
-              return "Tool call executed - check the conversation for results.";
-            }
-          }
+        if (data && data.message) {
+          return data.message;
         }
 
-        // Handle the original format (if it still exists)
+        // Fallback for original format
         if (data.response && data.response.candidates) {
           return data.response.candidates[0].content.parts[0].text;
         }
@@ -486,6 +487,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   return (
     <ChatContext.Provider
       value={{
+        userName,
         sidebarCollapsed,
         setSidebarCollapsed,
         message,

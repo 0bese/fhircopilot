@@ -13,8 +13,10 @@ import {
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import MCPconfigForm from "./mcp-configform";
+import { useChatContext } from "./chat-context";
 
 export function ChatHeader() {
+  const { userName } = useChatContext();
   const { theme, setTheme } = useTheme();
   const [popoverOpen, setPopoverOpen] = useState(false);
 
@@ -94,15 +96,15 @@ export function ChatHeader() {
             </div>
 
             {/* Account and About Section */}
-            <div className="px-4 py-4 mt-auto border-t bg-background/50 flex-shrink-0">
+            <div className="p-4 mt-auto border-t bg-background/50 flex-shrink-0">
               <div className="space-y-4">
                 <div className="space-y-2">
                   <h4 className="text-sm font-medium text-foreground">
                     Account
                   </h4>
                   <div className="text-sm text-muted-foreground space-y-1">
-                    <p>Kojo Anyane Obese</p>
-                    <p>Free Plan</p>
+                    <p>{userName}</p>
+                    <p>Practitioner</p>
                   </div>
                 </div>
 

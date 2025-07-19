@@ -31,6 +31,7 @@ export function ChatSidebar() {
     hasActiveConversation,
     loadConversation,
     selectedConversationId,
+    userName,
   } = useChatContext();
 
   return (
@@ -120,15 +121,13 @@ export function ChatSidebar() {
         <div className="flex items-center gap-3">
           <Avatar className="w-8 h-8">
             <AvatarFallback className="bg-gradient-to-br from-pink-500 to-purple-600 text-white text-sm font-semibold">
-              KO
+              {userName.substring(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium truncate">
-              Kojo Anyane Obese
-            </div>
+            <div className="text-sm font-medium truncate">{userName}</div>
             <Badge variant="secondary" className="text-xs">
-              Free
+              Practitioner ID
             </Badge>
           </div>
         </div>
