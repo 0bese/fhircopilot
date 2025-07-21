@@ -2,7 +2,7 @@
 import Client from "fhirclient/lib/Client";
 import { fhirclient } from "fhirclient/lib/types";
 
-export async function handler(
+export async function getPractitioner(
   client: Client
 ): Promise<fhirclient.FHIR.Resource | fhirclient.FHIR.Bundle> {
   const data = await (client.user.id

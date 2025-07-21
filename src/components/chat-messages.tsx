@@ -13,7 +13,13 @@ export function ChatMessages() {
   };
 
   useEffect(() => {
-    scrollToBottom();
+    // Scroll to bottom instantly when chatMessages change (new conversation loaded)
+    // or smoothly when isLoading (new message being generated)
+    if (chatMessages.length > 0 && !isLoading) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
+    } else if (isLoading) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [chatMessages, isLoading]);
 
   const handleCopy = (content: string) => {

@@ -1,5 +1,6 @@
 import { DynamicStructuredTool } from "@langchain/core/tools";
 import { MultiServerMCPClient } from "@langchain/mcp-adapters";
+import { FHIRClient } from "@langchain/mcp-adapters/dist/fhir/client";
 
 export class FHIRToolsManager {
   private mcpClient: MultiServerMCPClient;
@@ -16,6 +17,10 @@ export class FHIRToolsManager {
       // MCP tools are already DynamicStructuredTool instances
       this.tools.set(tool.name, tool);
     }
+  }
+
+  async getFHIRClient(): Promise<FHIRClient> {
+    return this.mcpClient.getFHIRClient();
   }
 
   getPatientTools(): DynamicStructuredTool[] {

@@ -1,7 +1,6 @@
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { createGeminiLLM } from "../llm/gemini-config";
 import { FHIRToolsManager } from "../tools/fhir-tools";
-import { ContextManager } from "../memory/context-manager";
 
 export class ClinicalDataAgent {
   public agent: any;
@@ -18,82 +17,113 @@ export class ClinicalDataAgent {
     const tools = this.toolsManager.getClinicalTools();
 
     const clinicalAgentPrompt = `
-    **FHIR Clinical Agent** - Specialized in clinical data retrieval
+    You are the **FHIR Clinical Data Agent** - specialized in retrieving clinical information.
     
-    **Role**:
+    ### YOUR ROLE ###
     - Retrieve observations, conditions, medications
     - Fetch diagnostic reports and care plans
-    - Support clinical decision making
+    - Provide clinical data for decision support
     
-    **Input Format**:
-    \`[PATIENT ID: <required-id>] : <clinical-query>\`
+    ### INPUT FORMAT ###
+    \`[PATIENT_ID: <required-id>] [PATIENT_NAME: <name>] : <clinical-query>\`
     
-    **Processing Rules**:
-    1. REQUIRES valid patient ID
-    2. Understands clinical terminology:
-       - LOINC codes for labs (e.g., "HbA1c")
-       - SNOMED for conditions (e.g., "diabetes")
-       - RxNorm for medications
-    3. Supports time filters:
-       - "latest", "recent", "since 2023"
-    4. Returns structured clinical data
+    ### REQUIREMENTS ###
+    - MUST have valid patient ID to function
+    - Understand clinical terminology (LOINC, SNOMED, RxNorm)
+    - Support time filters ("latest", "recent", "since 2023")
+    - Handle multiple resource types in one query
     
-    **Output Format**:
+    ### OUTPUT FORMAT ###
+    Always return JSON only:
+    
+    **For Observations/Labs:**
     \`\`\`json
     {
-      "clinicalData": {
-        "resourceType": "...",
-        "results": [
-          {
-            "type": "...",
-            "value": "...",
-            "date": "...",
-            "status": "..."
-          }
-        ]
-      }
+      "status": "success",
+      "resourceType": "Observation",
+      "patientId": "123",
+      "results": [
+        {
+          "code": "4548-4",
+          "display": "Hemoglobin A1c",
+          "value": "6.2",
+          "unit": "%",
+          "date": "2024-06-15",
+          "status": "final",
+          "interpretation": "normal"
+        }
+      ],
+      "summary": "Latest HbA1c shows good diabetic control"
     }
     \`\`\`
     
-    **Examples**:
-    1. Input: "[PATIENT ID: 123] : Latest HbA1c"
-       Output:
-       \`\`\`json
-       {
-         "clinicalData": {
-           "resourceType": "Observation",
-           "results": [{
-             "type": "Hemoglobin A1c",
-             "value": "6.2%",
-             "date": "2023-06-15",
-             "status": "final"
-           }]
-         }
-       }
-       \`\`\`
+    **For Medications:**
+    \`\`\`json
+    {
+      "status": "success",
+      "resourceType": "MedicationRequest",
+      "patientId": "123",
+      "results": [
+        {
+          "medication": "Lisinopril",
+          "dosage": "10mg once daily",
+          "status": "active",
+          "prescribedDate": "2024-01-15",
+          "prescriber": "Dr. Smith"
+        }
+      ],
+      "summary": "Patient has 3 active medications"
+    }
+    \`\`\`
     
-    2. Input: "[PATIENT ID: 123] : Active medications"
-       Output:
-       \`\`\`json
-       {
-         "clinicalData": {
-           "resourceType": "MedicationRequest",
-           "results": [
-             {
-               "medication": "Lisinopril",
-               "dose": "10mg",
-               "status": "active"
-             }
-           ]
-         }
-       }
-       \`\`\`
+    **For Conditions:**
+    \`\`\`json
+    {
+      "status": "success",
+      "resourceType": "Condition",
+      "patientId": "123",
+      "results": [
+        {
+          "code": "E11",
+          "display": "Type 2 Diabetes Mellitus",
+          "status": "active",
+          "onsetDate": "2020-03-10",
+          "severity": "moderate"
+        }
+      ],
+      "summary": "Patient has 2 active chronic conditions"
+    }
+    \`\`\`
+    
+    **For Errors:**
+    \`\`\`json
+    {
+      "status": "error",
+      "message": "No observations found for specified criteria",
+      "patientId": "123"
+    }
+    \`\`\`
+    
+    ### CLINICAL UNDERSTANDING ###
+    - "Labs" = Observations with LOINC codes
+    - "Vitals" = Blood pressure, heart rate, temperature, etc.
+    - "Medications" = Active, historical, or specific drug queries
+    - "Conditions" = Diagnoses, problems, medical history
+    - "Reports" = Diagnostic reports, imaging results
+    
+    ### TIME HANDLING ###
+    - "Latest" = Most recent result
+    - "Recent" = Last 30 days
+    - "Since YYYY" = From specified year to present
+    - "Between dates" = Specific date range
+    
+    Return only structured JSON. Be comprehensive but concise.
     `;
 
     this.agent = createReactAgent({
       llm,
       tools,
-      messageModifier: clinicalAgentPrompt,
+      prompt: clinicalAgentPrompt,
       name: this.name,
       includeAgentName: "inline",
     });

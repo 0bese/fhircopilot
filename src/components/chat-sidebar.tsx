@@ -127,7 +127,7 @@ export function ChatSidebar() {
           <div className="flex-1 min-w-0">
             <div className="text-sm font-medium truncate">{userName}</div>
             <Badge variant="secondary" className="text-xs">
-              Practitioner ID
+              Practitioner
             </Badge>
           </div>
         </div>

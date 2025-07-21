@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { MultiServerMCPClient } from "@langchain/mcp-adapters";
-import { SupervisorGraph } from "@/lib/graph/supervisor-graph";
+import { SupervisorGraph } from "@/lib/agents/supervisor-agent";
 import { FHIRToolsManager } from "@/lib/tools/fhir-tools";
 import { v4 as uuidv4 } from "uuid";
 import { getSession } from "@/lib/session";
@@ -55,15 +55,18 @@ export async function POST(request: NextRequest) {
     console.log("Tools manager initialized successfully");
 
     // Initialize and compile graph
-    const supervisorGraph = new SupervisorGraph(toolsManager, session.patient);
+    const supervisorGraph = new SupervisorGraph(toolsManager);
 
     const app = supervisorGraph.compile();
     console.log("Graph compiled successfully");
 
-    // Process through graph
     console.log("Processing through graph...");
     const result = await app.invoke({
       messages: [{ role: "user", content: message }],
+      patientContext: {
+        id: session.patientId,
+        patientData: session.patientData,
+      },
     });
     console.log("Graph processing completed");
     console.log("Result message:", result);

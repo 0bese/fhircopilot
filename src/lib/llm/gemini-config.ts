@@ -3,7 +3,7 @@ import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 export const createGeminiLLM = () => {
   return new ChatGoogleGenerativeAI({
     model: "gemini-2.5-flash",
-    temperature: 0.1,
+    temperature: 0.6,
     maxRetries: 2,
   });
 };

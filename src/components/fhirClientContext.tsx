@@ -31,7 +31,7 @@ export function FhirClientProvider({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            patient: client.patient.id,
+            patientId: client.patient.id,
             accessToken: client.state.tokenResponse?.access_token,
             serverUrl: client.state.serverUrl,
           }),

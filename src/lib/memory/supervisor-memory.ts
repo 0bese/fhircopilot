@@ -1,16 +1,12 @@
-import { Annotation } from "@langchain/langgraph";
-import { BaseMessage } from "@langchain/core/messages";
+import { Annotation, MessagesAnnotation } from "@langchain/langgraph";
 
-export const SupervisorAnnotation = Annotation.Root({
-  messages: Annotation<BaseMessage[]>({
-    reducer: (left, right) => left.concat(right),
-    default: () => [],
-  }),
+export const SupervisorState = Annotation.Root({
+  ...MessagesAnnotation.spec,
   patientContext: Annotation<{
     id: string | null;
-    demographics: Record<string, any> | null;
+    patientData: Record<string, any> | null;
   }>({
     reducer: (left, right) => ({ ...left, ...right }),
-    default: () => ({ id: null, demographics: null }),
+    default: () => ({ id: null, patientData: null }),
   }),
 });

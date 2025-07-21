@@ -3,8 +3,8 @@
 import type React from "react";
 import { createContext, useContext, useState, useEffect, useMemo } from "react";
 import { v4 as uuidv4 } from "uuid";
-import { useClient } from "./fhirClientContext";
-import { handler as fhirHandler } from "../lib/fhir-handler";
+import { useClient } from "@/components/fhirClientContext";
+import { getPractitioner } from "@/lib/fhir-handler";
 import { fhirclient } from "fhirclient/lib/types";
 
 interface ChatContextType {
@@ -165,7 +165,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (client) {
-      fhirHandler(client)
+      getPractitioner(client)
         .then((data) => {
           let userResource: fhirclient.FHIR.Resource | undefined;
           if (data) {

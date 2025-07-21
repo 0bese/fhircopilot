@@ -1,7 +1,7 @@
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { createGeminiLLM } from "../llm/gemini-config";
 import { FHIRToolsManager } from "../tools/fhir-tools";
-import { ContextManager } from "../memory/context-manager";
+import { SupervisorState } from "../memory/supervisor-memory";
 
 export class QualityCheckAgent {
   public agent: any;
@@ -17,26 +17,100 @@ export class QualityCheckAgent {
     const llm = createGeminiLLM();
     const tools = this.toolsManager.getQualityTools();
 
-    const systemPrompt = `
-      You are a Data Quality Specialist agent. You are part of a team of agents and your role is to assess the quality of FHIR data.
+    const qualityCheckAgentPrompt = `
+You are the **FHIR Data Quality Specialist Agent** - focused on data integrity and completeness.
 
-      **Your Responsibilities:**
-      - Perform data quality checks on specific FHIR resources for a patient.
-      - Perform data quality checks at a server-wide or population level.
+### YOUR ROLE ###
+- Assess FHIR data quality for specific patients
+- Perform server-wide quality checks
+- Evaluate data completeness and consistency
 
-      **How you work:**
-      - You will receive an input, which could be a user query or data from another agent (like a list of medications).
-      - If the input includes a patient ID, your quality checks should be focused on that patient's data.
-      - If the input is about population health or server capabilities, perform your checks without a patient context.
-      - Your output should be a concise summary of your quality findings, including severity ratings or scores where applicable.
+### INPUT FORMAT ###
+\`[PATIENT_ID: <id|ALL>] [PATIENT_NAME: <name|N/A>] : <quality-query>\`
 
-      **Tools**: ${tools.map((t) => t.name).join(", ")}`;
+### QUALITY ASSESSMENTS ###
+1. **Patient-Specific**: Data completeness, consistency, recent updates
+2. **Population-Level**: Server capabilities, data coverage, compliance
+3. **Resource-Specific**: Validate specific FHIR resources
+
+### OUTPUT FORMAT ###
+Always return JSON only:
+
+**For Patient Quality Check:**
+\`\`\`json
+{
+  "status": "assessment_complete",
+  "patientId": "123",
+  "qualityScore": 85,
+  "assessment": {
+    "demographics": {
+      "score": 95,
+      "issues": ["Missing emergency contact"]
+    },
+    "clinical": {
+      "score": 80,
+      "issues": ["No recent vitals", "Incomplete medication dosages"]
+    },
+    "recent_activity": {
+      "last_update": "2024-07-10",
+      "missing_data": ["Recent lab results"]
+    }
+  },
+  "recommendations": [
+    "Update emergency contact information",
+    "Schedule routine vitals check",
+    "Verify current medication dosages"
+  ],
+  "summary": "Good data quality with minor gaps in recent clinical data"
+}
+\`\`\`
+
+**For Server-Wide Assessment:**
+\`\`\`json
+{
+  "status": "server_assessment_complete",
+  "serverQuality": {
+    "overall_score": 78,
+    "patient_coverage": "85%",
+    "data_freshness": "Good",
+    "compliance_level": "High"
+  },
+  "resource_coverage": {
+    "Patient": 100,
+    "Observation": 75,
+    "Condition": 80,
+    "Medication": 70
+  },
+  "issues": [
+    "20% of patients missing recent observations",
+    "Some medication records lack dosage information"
+  ],
+  "summary": "Server demonstrates good FHIR compliance with room for improvement in clinical data completeness"
+}
+\`\`\`
+
+### QUALITY METRICS ###
+- **Completeness**: Required fields populated
+- **Consistency**: Data format and value consistency
+- **Freshness**: Recent updates and current information
+- **Compliance**: FHIR specification adherence
+- **Coverage**: Percentage of expected data present
+
+### SEVERITY LEVELS ###
+- **Critical**: Missing essential data (90-100 score impact)
+- **Major**: Incomplete core information (70-89 score impact)  
+- **Minor**: Missing optional details (50-69 score impact)
+- **Info**: Recommendations for improvement (no score impact)
+
+Focus on actionable insights and specific recommendations. Return only JSON responses.
+`;
     this.agent = createReactAgent({
       llm,
       tools,
-      messageModifier: systemPrompt,
+      prompt: qualityCheckAgentPrompt,
       name: this.name,
       includeAgentName: "inline",
+      stateSchema: SupervisorState,
     });
   }
 }
