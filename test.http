@@ -30,3 +30,22 @@ GET https://launch.smarthealthit.org/v/r4/fhir/.well-known/smart-configuration
 
 
 //835a3b08-e3b6-49c4-a23f-1fac8dc7a7a7
+
+###
+
+GET http://localhost:8000/api/v2/tenants/default_tenant/databases/default_database/collections
+
+###
+
+GET http://localhost:8000/api/v2/pre-flight-checks
+
+###
+
+GET http://localhost:8000/api/v2/tenants/default_tenant/databases/default_database/collections/d7b1d17e-3f65-4b37-932d-f322990dcaa2
+Accept: application/json
+
+
+###
+
+GET http://localhost:8000/api/v2/tenants/default_tenant/databases/default_database/collections/fhir_collection
+

@@ -136,13 +136,12 @@ export class ClinicalDataAgent {
 // │   │   ├── supervisor.ts
 // │   │   ├── patient-data-agent.ts
 // │   │   ├── clinical-data-agent.ts
+// │   │   ├── rag-agent.ts
 // │   │   └── quality-check-agent.ts
 // │   ├── tools/
 // │   │   └── fhir-tools.ts
 // │   ├── memory/
-// │   ├── graph/
-// │   │   ├── supervisor-graph.ts
-// │   │   └── graph-state.ts
+// │   │   └── supervisor-memory.ts
 // │   └── llm/
 // │       └── gemini-config.ts
 // ├── app/
@@ -152,5 +151,4 @@ export class ClinicalDataAgent {
 // │   └── components/
 // │       └── chat-interface.tsx
 // └── types/
-// ├── fhir.ts
-// └── agents.ts
+//      └── agents.ts

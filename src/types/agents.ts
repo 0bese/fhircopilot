@@ -1,4 +1,5 @@
 import { BaseMessage } from "@langchain/core/messages";
+import { Document } from "langchain/document";
 
 export interface AgentState {
   messages: BaseMessage[];
@@ -6,6 +7,12 @@ export interface AgentState {
   sessionId: string;
   context: Record<string, any>;
   toolResults: Record<string, any>;
+}
+
+export interface RAGAgentState {
+  question: string;
+  generation: string;
+  documents: Document[];
 }
 
 export interface ChatSession {

@@ -24,7 +24,9 @@ const models = [
   "Llama 3.1 8B",
 ];
 
-export function ChatInput() {
+import { forwardRef } from "react";
+
+export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
   const {
     message,
     setMessage,
@@ -37,10 +39,29 @@ export function ChatInput() {
   const [files, setFiles] = useState<File[]>([]);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const newFiles = Array.from(e.target.files);
       setFiles((prevFiles) => [...prevFiles, ...newFiles]);
+
+      // Upload the file to the backend
+      const file = newFiles[0];
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const response = await fetch("/api/rag/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error("File upload failed");
+        }
+      } catch (error) {
+        console.error(error);
+        // Handle upload error
+      }
     }
   };
 
@@ -79,13 +100,13 @@ export function ChatInput() {
         textarea.style.overflowY = "auto";
       }
     }
-  }, [message]);
+  }, [message, files]);
 
   return (
-    <div className="absolute bottom-0 left-0 right-0 p-4">
+    <div ref={ref} className="absolute bottom-0 left-0 right-0 ">
       <div className="max-w-3xl mx-auto">
         {/* Light gray wrapper */}
-        <div className="bg-gray-200/50 dark:bg-background/50 rounded-3xl p-2 backdrop-blur-sm">
+        <div className="bg-gray-200/50 dark:bg-background/50 rounded-t-3xl p-2 backdrop-blur-sm">
           {/* Translucent chat input with blur effect */}
           <div className="bg-white/30 dark:bg-background/30 border border-white/20 dark:border-gray-600/20 rounded-2xl shadow-2xl backdrop-blur-lg">
             <div className="p-4">
@@ -190,4 +211,5 @@ export function ChatInput() {
       </div>
     </div>
   );
-}
+});
+ChatInput.displayName = "ChatInput";

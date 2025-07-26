@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useChatContext } from "./chat-context";
+import { Suspense } from "react";
 
 export function ChatWelcome() {
   const { suggestions, setMessage, userName } = useChatContext();
@@ -10,7 +11,10 @@ export function ChatWelcome() {
     <div className="flex flex-col items-start justify-center min-h-[calc(100vh-16rem)] py-16">
       <div className="w-full space-y-6 px-4">
         <h2 className="text-3xl font-semibold">
-          How can I help you{userName ? `, ${userName}` : ""}?
+          How can I help you
+          <Suspense fallback={"..."}>
+            {userName ? `, ${userName}` : ""}?
+          </Suspense>
         </h2>
 
         {/* Suggestions */}
@@ -30,6 +34,7 @@ export function ChatWelcome() {
             </div>
           ))}
         </div>
+        <div></div>
       </div>
     </div>
   );
