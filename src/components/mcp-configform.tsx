@@ -12,8 +12,6 @@ import { useState } from "react";
 import { Switch } from "./ui/switch";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { Pencil, Trash2 } from "lucide-react";
-import { ScrollArea } from "./ui/scroll-area";
-import { Separator } from "./ui/separator";
 
 interface MCPServer {
   id: string;

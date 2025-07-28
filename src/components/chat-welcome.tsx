@@ -34,7 +34,6 @@ export function ChatWelcome() {
             </div>
           ))}
         </div>
-        <div></div>
       </div>
     </div>
   );

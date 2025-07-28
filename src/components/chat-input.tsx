@@ -1,7 +1,15 @@
 "use client";
 
 import type React from "react";
-import { ArrowUp, ChevronDown, Paperclip, X } from "lucide-react";
+import {
+  ArrowUp,
+  ChevronDown,
+  Paperclip,
+  X,
+  CheckCircle2,
+  XCircle,
+  Loader2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
@@ -26,6 +34,14 @@ const models = [
 
 import { forwardRef } from "react";
 
+type FileStatus = "uploading" | "success" | "error";
+
+interface FileWithId {
+  file: File;
+  id: string;
+  name: string;
+}
+
 export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
   const {
     message,
@@ -36,37 +52,123 @@ export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
     isLoading,
   } = useChatContext();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<FileWithId[]>([]);
+  const [fileStatuses, setFileStatuses] = useState<Record<string, FileStatus>>(
+    {}
+  );
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const newFiles = Array.from(e.target.files);
-      setFiles((prevFiles) => [...prevFiles, ...newFiles]);
+      const newFileStatuses: Record<string, FileStatus> = {};
 
-      // Upload the file to the backend
-      const file = newFiles[0];
-      const formData = new FormData();
-      formData.append("file", file);
+      // Create FileWithId objects with temporary IDs
+      const filesWithIds: FileWithId[] = newFiles.map((file) => ({
+        file,
+        id: "", // Will be updated after upload
+        name: file.name,
+      }));
 
-      try {
-        const response = await fetch("/api/rag/upload", {
-          method: "POST",
-          body: formData,
-        });
+      newFiles.forEach((file) => {
+        newFileStatuses[file.name] = "uploading";
+      });
 
-        if (!response.ok) {
-          throw new Error("File upload failed");
+      setFiles((prevFiles) => [...prevFiles, ...filesWithIds]);
+      setFileStatuses((prevStatuses) => ({
+        ...prevStatuses,
+        ...newFileStatuses,
+      }));
+
+      for (let i = 0; i < newFiles.length; i++) {
+        const file = newFiles[i];
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+          const response = await fetch("/api/rag/upload", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) {
+            throw new Error("File upload failed");
+          }
+
+          const result = await response.json();
+          if (result.success) {
+            // Update the file with the actual ID from server
+            setFiles((prevFiles) =>
+              prevFiles.map((f) =>
+                f.name === file.name && f.id === ""
+                  ? { ...f, id: result.fileId }
+                  : f
+              )
+            );
+
+            setFileStatuses((prevStatuses) => ({
+              ...prevStatuses,
+              [file.name]: "success",
+            }));
+          } else {
+            throw new Error("File upload failed");
+          }
+        } catch (error) {
+          console.error(error);
+          setFileStatuses((prevStatuses) => ({
+            ...prevStatuses,
+            [file.name]: "error",
+          }));
         }
-      } catch (error) {
-        console.error(error);
-        // Handle upload error
       }
     }
   };
 
-  const handleRemoveFile = (index: number) => {
-    setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+  const handleRemoveFile = async (index: number) => {
+    const fileToRemove = files[index];
+    const { id: fileId, name: fileName } = fileToRemove;
+
+    // If file doesn't have an ID yet (still uploading), just remove from UI
+    if (!fileId) {
+      setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+      setFileStatuses((prevStatuses) => {
+        const newStatuses = { ...prevStatuses };
+        delete newStatuses[fileName];
+        return newStatuses;
+      });
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `/api/rag/delete?fileId=${encodeURIComponent(fileId)}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("File deletion failed");
+      }
+
+      const result = await response.json();
+      if (result.success) {
+        setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+        setFileStatuses((prevStatuses) => {
+          const newStatuses = { ...prevStatuses };
+          delete newStatuses[fileName];
+          return newStatuses;
+        });
+      } else {
+        throw new Error("File deletion failed");
+      }
+    } catch (error) {
+      console.error(error);
+      setFileStatuses((prevStatuses) => ({
+        ...prevStatuses,
+        [fileName]: "error",
+      }));
+    }
   };
 
   const handleSend = () => {
@@ -102,6 +204,18 @@ export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
     }
   }, [message, files]);
 
+  const renderFileIcon = (fileName: string) => {
+    const status = fileStatuses[fileName];
+    switch (status) {
+      case "success":
+        return <CheckCircle2 className="size-4 text-green-500" />;
+      case "error":
+        return <XCircle className="size-4 text-red-500" />;
+      default:
+        return <Loader2 className="size-4 animate-spin" />;
+    }
+  };
+
   return (
     <div ref={ref} className="absolute bottom-0 left-0 right-0 ">
       <div className="max-w-3xl mx-auto">
@@ -117,7 +231,7 @@ export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
                       key={index}
                       className="bg-secondary flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
                     >
-                      <Paperclip className="size-4" />
+                      {renderFileIcon(file.name)}
                       <span className="max-w-[120px] truncate">
                         {file.name}
                       </span>

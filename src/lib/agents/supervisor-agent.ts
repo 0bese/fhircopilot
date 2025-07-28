@@ -127,6 +127,11 @@ export class SupervisorGraph {
       return [{ role: "system", content: systemMsg }, ...state.messages];
     };
 
+    console.log("Patient Agent:", this.patientAgent.agent?.name);
+    console.log("Clinical Agent:", this.clinicalAgent.agent?.name);
+    console.log("Quality Agent:", this.qualityAgent.agent?.name);
+    console.log("RAG Agent:", this.ragAgent.agent?.name);
+
     // Use createSupervisor directly as the main graph
     this.graph = createSupervisor({
       supervisorName: "supervisor",

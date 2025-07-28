@@ -3,6 +3,7 @@ import { createGeminiLLM } from "@/lib/llm/gemini-config";
 import { SupervisorState } from "@/lib/memory/supervisor-memory";
 import { createRetrieverTool } from "langchain/tools/retriever";
 import { getVectorStore } from "@/lib/rag/vector-store";
+import { DynamicTool } from "@langchain/core/tools";
 
 export class RagAgent {
   public agent: any;
@@ -15,14 +16,8 @@ export class RagAgent {
 
   private async initializeAgent() {
     const llm = createGeminiLLM();
-    const vectorStore = await getVectorStore();
 
-    const retriever = vectorStore.asRetriever({
-      k: 4,
-      searchType: "similarity",
-    });
-
-    const retrieverTool = createRetrieverTool(retriever, {
+    const retrieverTool = new DynamicTool({
       name: "retrieve_healthcare_documents",
       description: `Search and return information from uploaded healthcare documents including:
           - Clinical Guidelines and Protocols
@@ -32,6 +27,33 @@ export class RagAgent {
           - Medical Literature and Research
           - Hospital Policies and Procedures
           Use this tool when the query relates to medical protocols, guidelines, or reference materials.`,
+      func: async (input: string) => {
+        try {
+          const vectorStore = await getVectorStore();
+          const retriever = vectorStore.asRetriever({
+            k: 5,
+          });
+
+          const results = await retriever.invoke(input);
+
+          // Format the results for better readability
+          if (Array.isArray(results) && results.length > 0) {
+            return results
+              .map(
+                (doc, index) =>
+                  `Document ${index + 1}:\nContent: ${
+                    doc.pageContent
+                  }\nSource: ${doc.metadata?.source || "Unknown"}\n---`
+              )
+              .join("\n");
+          } else {
+            return "No relevant documents found for the query.";
+          }
+        } catch (error) {
+          console.error("Error in retriever tool:", error);
+          return "No documents available for retrieval. Please upload relevant clinical guidelines, protocols, or reference materials.";
+        }
+      },
     });
 
     const ragAgentPrompt = `
@@ -93,7 +115,7 @@ export class RagAgent {
     Always maintain clinical accuracy and emphasize the importance of professional medical judgment.
     `;
 
-    console.log("this is the rag agent class: ", retrieverTool);
+    console.log("this is the rag agent class: ", this.name);
 
     this.agent = createReactAgent({
       llm,

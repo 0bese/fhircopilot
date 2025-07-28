@@ -1,49 +1,33 @@
 "use server";
 import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
-import { Chroma } from "@langchain/community/vectorstores/chroma";
+import { QdrantVectorStore } from "@langchain/qdrant";
 import { RecursiveCharacterTextSplitter } from "langchain/text_splitter";
-import { Document } from "langchain/document";
+import { TaskType } from "@google/generative-ai";
 
 const embeddings = new GoogleGenerativeAIEmbeddings({
-  model: "gemini-embedding-001",
+  model: "embedding-001",
   apiKey: process.env.GOOGLE_API_KEY,
+  taskType: TaskType.RETRIEVAL_DOCUMENT,
 });
 
 export async function getVectorStore() {
-  return new Chroma(embeddings, {
+  return await QdrantVectorStore.fromExistingCollection(embeddings, {
     collectionName: "fhir_collection",
-    url: "http://localhost:8000/data",
+    url: "http://localhost:6333",
+    collectionConfig: {
+      vectors: {
+        size: 768,
+        distance: "Cosine", // or "Dot" or "Euclid"
+      },
+    },
   });
 }
 
-// Function to sanitize metadata for ChromaDB compatibility
-function sanitizeMetadata(
-  metadata: any
-): Record<string, string | number | boolean | null> {
-  const sanitized: Record<string, string | number | boolean | null> = {};
-
-  for (const [key, value] of Object.entries(metadata || {})) {
-    if (value === null || value === undefined) {
-      sanitized[key] = null;
-    } else if (
-      typeof value === "string" ||
-      typeof value === "number" ||
-      typeof value === "boolean"
-    ) {
-      sanitized[key] = value;
-    } else if (typeof value === "object") {
-      // Convert objects/arrays to JSON strings
-      sanitized[key] = JSON.stringify(value);
-    } else {
-      // Convert other types to strings
-      sanitized[key] = String(value);
-    }
-  }
-
-  return sanitized;
-}
-
-export async function addDocuments(documents: any[]) {
+export async function addDocuments(
+  documents: any[],
+  fileId: string,
+  fileName: string
+) {
   const docsList = documents.flat();
   const textSplitter = new RecursiveCharacterTextSplitter({
     chunkSize: 1000,
@@ -52,18 +36,42 @@ export async function addDocuments(documents: any[]) {
 
   const docSplits = await textSplitter.splitDocuments(docsList);
 
-  // Sanitize metadata for all document splits
-  const sanitizedDocs = docSplits.map((doc) => {
-    return new Document({
-      pageContent: doc.pageContent,
-      metadata: sanitizeMetadata(doc.metadata),
-    });
+  // Add file name and UUID to metadata
+  docSplits.forEach((doc) => {
+    doc.metadata.fileId = fileId; // Add UUID to metadata
   });
 
   const store = await getVectorStore();
-  await store.addDocuments(sanitizedDocs);
+  await store.addDocuments(docSplits);
 
   console.log(
-    `Successfully added ${sanitizedDocs.length} documents to vector store.`
+    `Successfully added ${docSplits.length} documents to vector store with fileId: ${fileId}`
   );
+}
+
+export async function deleteDocumentsByFileId(fileId: string) {
+  try {
+    const store = await getVectorStore();
+    const client = (store as any).client;
+
+    // Delete all points with the matching fileId
+    await client.delete("fhir_collection", {
+      filter: {
+        must: [
+          {
+            key: "metadata.fileId",
+            match: {
+              value: fileId,
+            },
+          },
+        ],
+      },
+    });
+
+    console.log(`Successfully deleted documents with fileId: ${fileId}`);
+    return true;
+  } catch (error) {
+    console.error(`Failed to delete documents with fileId: ${fileId}`, error);
+    throw error;
+  }
 }

@@ -14,6 +14,12 @@ import { useTheme } from "next-themes";
 import { useState } from "react";
 import MCPconfigForm from "./mcp-configform";
 import { useChatContext } from "./chat-context";
+import {
+  TooltipProvider,
+  TooltipTrigger,
+  Tooltip,
+  TooltipContent,
+} from "./ui/tooltip";
 
 export function ChatHeader() {
   const { userName } = useChatContext();
@@ -23,15 +29,24 @@ export function ChatHeader() {
   return (
     <div className="absolute right-2 top-2 z-20 flex items-center gap-2 bg-background/80 backdrop-blur-sm rounded-lg p-1 shadow-sm border border-gray-200/50 dark:border-gray-700/50">
       <Sheet>
-        <SheetTrigger asChild>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-8 w-8 p-0 text-gray-500/70 dark:text-gray-400/70 hover:text-gray-700 dark:hover:text-gray-300"
-          >
-            <Settings2 className="w-4 h-4" />
-          </Button>
-        </SheetTrigger>
+        <TooltipProvider delayDuration={0}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <SheetTrigger asChild>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 w-8 p-0 text-gray-500/70 dark:text-gray-400/70 hover:text-gray-700 dark:hover:text-gray-300"
+                >
+                  <Settings2 className="w-4 h-4" />
+                </Button>
+              </SheetTrigger>
+            </TooltipTrigger>
+            <TooltipContent className="px-2 py-1 text-xs">
+              Settings
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
         <SheetContent
           side="right"
           className="w-[600px] sm:w-[600px] p-0 flex gap-0 flex-col bg-gray-50 dark:bg-muted/95"
@@ -121,18 +136,25 @@ export function ChatHeader() {
         </SheetContent>
       </Sheet>
 
-      <Button
-        size="sm"
-        variant="ghost"
-        className="h-8 w-8 p-0 text-gray-500/70 dark:text-gray-400/70 hover:text-gray-700 dark:hover:text-gray-300"
-        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      >
-        {theme === "dark" ? (
-          <Sun className="w-4 h-4 text-yellow-500/80" />
-        ) : (
-          <Moon className="w-4 h-4" />
-        )}
-      </Button>
+      <TooltipProvider delayDuration={0}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-8 w-8 p-0 text-gray-500/70 dark:text-gray-400/70 hover:text-gray-700 dark:hover:text-gray-300"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? (
+                <Sun className="w-4 h-4 text-yellow-500/80" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent className="px-2 py-1 text-xs">Theme</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </div>
   );
 }
