@@ -3,9 +3,11 @@ import { useChatContext } from "./chat-context";
 import { RefreshCcw, SquarePen, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 export function ChatMessages() {
-  const { chatMessages, isLoading } = useChatContext();
+  const { chatMessages, isLoading, isStreaming } = useChatContext();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -15,9 +17,9 @@ export function ChatMessages() {
   useEffect(() => {
     // Scroll to bottom instantly when chatMessages change (new conversation loaded)
     // or smoothly when isLoading (new message being generated)
-    if (chatMessages.length > 0 && !isLoading) {
+    if (chatMessages.length > 0 && !isLoading && !isStreaming) {
       messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
-    } else if (isLoading) {
+    } else if (isLoading || isStreaming) {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, [chatMessages, isLoading]);
@@ -44,7 +46,7 @@ export function ChatMessages() {
             // User message - right aligned bubble
             <div className="flex justify-end">
               <div className="group max-w-[80%]">
-                <div className="bg-pink-600 text-white rounded-2xl rounded-br-md px-4 py-3">
+                <div className="bg-blue-500/30 backdrop-blur-lg border border-blue-500/20  text-blue-950 rounded-2xl rounded-br-md px-4 py-3 dark:text-blue-50">
                   <div className="whitespace-pre-wrap leading-relaxed">
                     {message.content}
                   </div>
@@ -79,12 +81,14 @@ export function ChatMessages() {
               </div>
             </div>
           ) : (
-            // Assistant message - left aligned without avatar
+            // Assistant message
             <div className="group">
-              <div className="prose prose-sm max-w-none dark:prose-invert">
-                <div className="whitespace-pre-wrap text-foreground leading-relaxed">
+              <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:font-semibold prose-p:leading-relaxed prose-pre:bg-muted prose-pre:border prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-blockquote:border-l-4 prose-blockquote:border-muted-foreground prose-blockquote:pl-4 prose-ul:list-disc prose-ol:list-decimal prose-li:my-1 text-blue-950 dark:text-blue-50">
+                <ReactMarkdown
+                  remarkPlugins={[[remarkGfm, { singleTilde: false }]]}
+                >
                   {message.content}
-                </div>
+                </ReactMarkdown>
               </div>
               {/* Assistant action buttons */}
               <div className="flex gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -110,7 +114,7 @@ export function ChatMessages() {
         </div>
       ))}
 
-      {isLoading && (
+      {isLoading && !isStreaming && (
         <div className="group">
           <div className="flex items-center space-x-2">
             <div className="flex space-x-1">

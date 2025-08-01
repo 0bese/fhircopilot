@@ -122,14 +122,6 @@ export function ChatHeader() {
                     <p>Practitioner</p>
                   </div>
                 </div>
-
-                <div className="space-y-2">
-                  <h4 className="text-sm font-medium text-foreground">About</h4>
-                  <div className="text-sm text-muted-foreground space-y-1">
-                    <p>T3 Chat Interface v1.0</p>
-                    <p>Built with Next.js and shadcn/ui</p>
-                  </div>
-                </div>
               </div>
             </div>
           </div>

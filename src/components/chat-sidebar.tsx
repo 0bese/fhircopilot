@@ -37,17 +37,19 @@ export function ChatSidebar() {
   return (
     <div
       className={`relative border-r transition-all duration-200 ease-out flex-shrink-0 flex flex-col h-full ${
-        sidebarCollapsed ? "w-0 opacity-0" : "w-64 opacity-100"
+        sidebarCollapsed ? "w-0 opacity-0" : "w-70 opacity-100"
       }`}
     >
       {/* Header */}
       <div className="p-4">
         <div className="flex items-center justify-center mb-4">
-          <div className="text-xl font-bold text-pink-600">FHIR.copilot</div>
+          <div className="text-xl font-bold text-blue-950 dark:text-blue-300">
+            FHIR.copilot
+          </div>
         </div>
 
         <Button
-          className="w-full bg-pink-600 hover:bg-pink-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-blue-500/30 hover:bg-blue-500/40 border border-blue-500/20 text-blue-950 dark:text-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
           onClick={createNewChat}
           disabled={!hasActiveConversation}
         >
@@ -62,7 +64,7 @@ export function ChatSidebar() {
             placeholder="Search your threads..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 border-0 border-b rounded-none dark:bg-transparent focus-visible:ring-0 focus-visible:border-pink-500"
+            className="pl-10 border-0 border-b rounded-none bg-transparent focus-visible:ring-0  focus-visible:border-blue-500/50"
           />
         </div>
       </div>
@@ -120,7 +122,7 @@ export function ChatSidebar() {
       <div className="p-4 flex-shrink-0">
         <div className="flex items-center gap-3">
           <Avatar className="w-8 h-8">
-            <AvatarFallback className="bg-gradient-to-br from-pink-500 to-purple-600 text-white text-sm font-semibold">
+            <AvatarFallback className="bg-gradient-to-br from-blue-600 to-purple-600 text-white text-sm font-semibold">
               {userName.substring(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
@@ -172,7 +174,7 @@ function ConversationItem({
       regex.test(part) ? (
         <mark
           key={index}
-          className="bg-yellow-200 dark:bg-yellow-800/50 text-foreground rounded-sm px-0.5"
+          className="bg-yellow-200 dark:bg-yellow-800/50 text-blue-950 dark:text-blue-50 rounded-sm px-0.5"
         >
           {part}
         </mark>
@@ -192,7 +194,7 @@ function ConversationItem({
         onClick={() => onLoadConversation(conversation.id)}
       >
         <div className="text-left flex-1 min-w-0">
-          <div className="text-sm text-foreground transition-all duration-200 ease-out group-hover:truncate group-hover:pr-14">
+          <div className="text-sm text-blue-950 dark:text-blue-50 transition-all duration-200 ease-out group-hover:truncate group-hover:pr-14">
             {highlightText(conversation.title, searchQuery)}
           </div>
         </div>

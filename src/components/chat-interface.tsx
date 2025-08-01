@@ -1,6 +1,4 @@
 "use client";
-
-import Client from "fhirclient/lib/Client";
 import { ChatProvider } from "./chat-context";
 import { ChatMain } from "./chat-main";
 import { ChatSidebar } from "./chat-sidebar";

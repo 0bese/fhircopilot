@@ -29,9 +29,11 @@ interface ChatContextType {
   chatMessages: ChatMessage[];
   sendMessage: (content: string) => void;
   isLoading: boolean;
+  isStreaming: boolean;
   createNewChat: () => void;
   loadConversation: (id: number) => void;
   selectedConversationId: number | null;
+  sessionId: string;
 }
 
 interface Conversation {
@@ -158,10 +160,12 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [isTabletSize, setIsTabletSize] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
   const [selectedConversationId, setSelectedConversationId] = useState<
     number | null
   >(null);
   const [userName, setUserName] = useState("");
+  const sessionId = uuidv4();
 
   useEffect(() => {
     if (client) {
@@ -388,75 +392,104 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     setHasActiveConversation(true);
 
     try {
-      const response = await fetch(
-        `/api/copilot/${selectedModel === "Gemini 2.5 Flash" ? "gemini" : ""}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: content }),
-        }
-      );
+      const res = await fetch("/api/copilot/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: content,
+          sessionId,
+        }),
+      });
 
-      if (!response.ok)
-        throw new Error(`HTTP error! status: ${response.status}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      const data = await response.json();
-
-      const extractContent = (data: any): string => {
-        if (data && data.message) {
-          return data.message;
-        }
-
-        // Fallback for original format
-        if (data.response && data.response.candidates) {
-          return data.response.candidates[0].content.parts[0].text;
-        }
-
-        // Fallback
-        return "No valid response received.";
-      };
+      const reader = res.body!.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let assistantText = "";
+      let firstChunk = true;
 
       const assistantMessage: ChatMessage = {
         id: uuidv4(),
         role: "assistant",
-        content: extractContent(data),
+        content: "",
         timestamp: new Date(),
       };
 
       setChatMessages((prev) => [...prev, assistantMessage]);
 
-      setConversations((prev) =>
-        prev.map((conv) => {
-          if (conv.id === conversationId) {
-            return {
-              ...conv,
-              messages: [...(conv.messages || []), assistantMessage],
-              date: new Date(), // update recency
-            };
-          }
-          return conv;
-        })
-      );
-    } catch (error) {
-      console.error("Error getting AI response:", error);
-      const errorMessage: ChatMessage = {
-        id: uuidv4(),
-        role: "assistant",
-        content:
-          "I'm sorry, I encountered an error while processing your request.",
-        timestamp: new Date(),
-      };
-      setChatMessages((prev) => [...prev, errorMessage]);
-
+      // also push it into the conversation so it persists
       setConversations((prev) =>
         prev.map((conv) =>
           conv.id === conversationId
-            ? { ...conv, messages: [...(conv.messages || []), errorMessage] }
+            ? {
+                ...conv,
+                messages: [...(conv.messages || []), assistantMessage],
+              }
             : conv
         )
       );
-    } finally {
+      setIsStreaming(true);
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        if (firstChunk) {
+          setIsLoading(false);
+          firstChunk = false;
+        }
+
+        const chunk = decoder.decode(value, { stream: true });
+        const lines = chunk.split("\n");
+
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            const payload = line.slice(6);
+            if (payload === "[DONE]") break;
+            try {
+              const { text } = JSON.parse(payload);
+              assistantText += text;
+              // setChatMessages((prev) =>
+              //   prev.map((m, idx) =>
+              //     idx === assistantIdx ? { ...m, content: assistantText } : m
+              //   )
+              // );
+
+              // write both to local state AND to the conversation record
+              const updatedAssistantMessage = {
+                ...assistantMessage,
+                content: assistantText,
+              };
+
+              setChatMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMessage.id ? updatedAssistantMessage : m
+                )
+              );
+              +setConversations((prev) =>
+                prev.map((conv) =>
+                  conv.id === conversationId
+                    ? {
+                        ...conv,
+                        messages: (conv.messages || []).map((m) =>
+                          m.id === assistantMessage.id
+                            ? updatedAssistantMessage
+                            : m
+                        ),
+                      }
+                    : conv
+                )
+              );
+            } catch {
+              /* ignore */
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error(err);
       setIsLoading(false);
+    } finally {
+      setIsStreaming(false);
     }
   };
 
@@ -508,9 +541,11 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         chatMessages,
         sendMessage,
         isLoading,
+        isStreaming,
         createNewChat,
         loadConversation,
         selectedConversationId,
+        sessionId,
       }}
     >
       {children}

@@ -50,6 +50,7 @@ export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
     setSelectedModel,
     sendMessage,
     isLoading,
+    isStreaming,
   } = useChatContext();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [files, setFiles] = useState<FileWithId[]>([]);
@@ -172,7 +173,7 @@ export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
   };
 
   const handleSend = () => {
-    if (message.trim() && !isLoading) {
+    if (message.trim() && !isLoading && !isStreaming) {
       sendMessage(message);
       setMessage("");
     }
@@ -254,7 +255,7 @@ export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
                     placeholder="Type your message here..."
                     onKeyDown={handleKeyDown}
                     rows={2}
-                    disabled={isLoading}
+                    disabled={isLoading || isStreaming}
                     className="min-h-[48px] border-none shadow-none resize-none  outline-none bg-transparent placeholder:justify-center placeholder:flex placeholder:items-center dark:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 focus:outline-none p-0 placeholder:text-gray-500/70 dark:placeholder:text-gray-400/70 leading-6"
                   />
                 </div>
@@ -271,7 +272,7 @@ export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
                         variant="ghost"
                         size="sm"
                         className="h-8 gap-2 hover:bg-white/20 dark:hover:bg-gray-700/30 text-gray-500/80 dark:text-gray-400/80"
-                        disabled={isLoading}
+                        disabled={isLoading || isStreaming}
                       >
                         <span>{selectedModel}</span>
                         <ChevronDown className="w-4 h-4" />
@@ -301,7 +302,7 @@ export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
                     variant="outline"
                     size="sm"
                     className="h-8 w-8 p-0 rounded-full bg-white/20 dark:bg-gray-700/20 border-white/30 dark:border-gray-600/30 hover:bg-white/30 dark:hover:bg-gray-600/30 text-gray-500/80 dark:text-gray-400/80"
-                    disabled={isLoading}
+                    disabled={isLoading || isStreaming}
                     onClick={() => uploadInputRef.current?.click()}
                   >
                     <Paperclip className="w-4 h-4" />
@@ -310,10 +311,10 @@ export const ChatInput = forwardRef<HTMLDivElement>((props, ref) => {
 
                 <div className="flex items-center gap-2">
                   <Button
-                    disabled={!message.trim() || isLoading}
+                    disabled={!message.trim() || isLoading || isStreaming}
                     onClick={handleSend}
-                    size="icon"
-                    className="bg-pink-600 hover:bg-pink-700 disabled:opacity-50 rounded-lg transition-all hover:scale-105 h-10 w-10 flex-shrink-0"
+                    size="icon" //"w-full bg-blue-500/30 hover:bg-blue-500/40 border border-blue-500/20 text-blue-950 dark:text-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-blue-500/30 hover:bg-blue-500/40  border border-blue-500/20 text-blue-950 dark:text-blue-50 disabled:opacity-50 rounded-lg transition-all hover:scale-105 dark:hover:bg-blue h-10 w-10 flex-shrink-0"
                   >
                     <ArrowUp className="w-5 h-5" />
                   </Button>
