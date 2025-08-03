@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     async start(controller) {
       try {
         // 3-a. Stream graph events
-        const events = app.streamEvents(
+        const stream = await app.stream(
           {
             messages: [...history, { role: "user", content: message }],
             patientContext: {
@@ -48,19 +48,46 @@ export async function POST(req: NextRequest) {
             },
             sessionId: currentSessionId,
           },
-          { version: "v2" }
+          { streamMode: "messages" }
         );
 
-        for await (const event of events) {
-          // We only care about chat-model deltas
-          if (
-            event.event === "on_chat_model_stream" &&
-            event.data?.chunk?.content
-          ) {
-            const text = event.data.chunk.content;
-            controller.enqueue(
-              encoder.encode(`data: ${JSON.stringify({ text })}\n\n`)
-            );
+        for await (const chunk of stream) {
+          console.log("Processing chunk: ", chunk);
+
+          // Extract the actual message from the chunk array
+          const message = Array.isArray(chunk) ? chunk[0] : chunk;
+
+          // Only process AIMessageChunk or AIMessage from the main supervisor agent
+          // Filter out tool messages, transfers, and intermediate agent responses
+          if (message && message.content && message.content.trim() !== "") {
+            // Check if this is from the supervisor agent (final response to user)
+            const chunkMetadata = Array.isArray(chunk) ? chunk[1] : {};
+            const isFromSupervisor =
+              chunkMetadata?.langgraph_node === "agent" &&
+              chunkMetadata?.checkpoint_ns?.startsWith("supervisor:");
+
+            // Also check if it's a final response (not a tool call or transfer)
+            const isUserFacingResponse =
+              !message.tool_calls || message.tool_calls.length === 0;
+
+            // Only send user-facing responses from the supervisor
+            if (isFromSupervisor && isUserFacingResponse) {
+              console.log("Sending user-facing content: ", message.content);
+
+              // Send in the format your frontend expects: { text: ... }
+              controller.enqueue(
+                encoder.encode(
+                  `data: ${JSON.stringify({
+                    text: message.content, // Frontend expects 'text', not 'content'
+                  })}\n\n`
+                )
+              );
+            } else {
+              console.log(
+                "Skipping intermediate message from:",
+                chunkMetadata?.langgraph_node
+              );
+            }
           }
         }
 

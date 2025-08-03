@@ -197,117 +197,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
   }, [client]);
 
-  const [conversations, setConversations] = useState<Conversation[]>([
-    {
-      id: 18,
-      title: "Binary Search Tree Inversion Code",
-      date: new Date(),
-      pinned: true,
-      messages: [],
-    },
-    {
-      id: 17,
-      title: "React State Management",
-      date: new Date(Date.now() - 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 16,
-      title: "Machine Learning Basics",
-      date: new Date(Date.now() - 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 15,
-      title: "CSS Grid vs Flexbox",
-      date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 14,
-      title: "JavaScript Promises",
-      date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 13,
-      title: "Database Design",
-      date: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 12,
-      title: "API Development",
-      date: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 11,
-      title: "Docker Containers",
-      date: new Date(2023, 10, 15),
-      messages: [],
-    },
-    {
-      id: 10,
-      title: "Advanced TypeScript Patterns and Generic Constraints",
-      date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 9,
-      title: "Building Scalable Microservices Architecture",
-      date: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 8,
-      title: "GraphQL vs REST API Design Principles",
-      date: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 7,
-      title: "Modern CSS Layout Techniques",
-      date: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 6,
-      title: "React Performance Optimization",
-      date: new Date(Date.now() - 18 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 5,
-      title: "Node.js Best Practices",
-      date: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 4,
-      title: "Database Indexing Strategies",
-      date: new Date(Date.now() - 35 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 3,
-      title: "Python Data Analysis with Pandas",
-      date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 2,
-      title: "Vue.js Component Architecture",
-      date: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-    {
-      id: 1,
-      title: "AWS Lambda Functions",
-      date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-      messages: [],
-    },
-  ]);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
 
   // Handle window resize for responsive sidebar
   useEffect(() => {
@@ -350,7 +240,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setSelectedConversationId(id);
     }
   };
-
+  // Fixed sendMessage function for your chat context
   const sendMessage = async (content: string) => {
     if (!content.trim()) return;
 
@@ -398,6 +288,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({
           message: content,
           sessionId,
+          history: chatMessages, // Include chat history
         }),
       });
 
@@ -415,9 +306,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         timestamp: new Date(),
       };
 
+      // Add empty assistant message to state
       setChatMessages((prev) => [...prev, assistantMessage]);
-
-      // also push it into the conversation so it persists
       setConversations((prev) =>
         prev.map((conv) =>
           conv.id === conversationId
@@ -428,7 +318,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
             : conv
         )
       );
+
       setIsStreaming(true);
+
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -443,55 +335,215 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
         for (const line of lines) {
           if (line.startsWith("data: ")) {
-            const payload = line.slice(6);
+            const payload = line.slice(6).trim();
             if (payload === "[DONE]") break;
+
             try {
-              const { text } = JSON.parse(payload);
-              assistantText += text;
-              // setChatMessages((prev) =>
-              //   prev.map((m, idx) =>
-              //     idx === assistantIdx ? { ...m, content: assistantText } : m
-              //   )
-              // );
+              const parsed = JSON.parse(payload);
 
-              // write both to local state AND to the conversation record
-              const updatedAssistantMessage = {
-                ...assistantMessage,
-                content: assistantText,
-              };
+              // Handle both 'text' and 'content' properties for flexibility
+              const newText = parsed.text || parsed.content || "";
 
-              setChatMessages((prev) =>
-                prev.map((m) =>
-                  m.id === assistantMessage.id ? updatedAssistantMessage : m
-                )
+              if (newText) {
+                assistantText += newText;
+
+                // Update both local state AND conversation record
+                const updatedAssistantMessage = {
+                  ...assistantMessage,
+                  content: assistantText,
+                };
+
+                setChatMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantMessage.id ? updatedAssistantMessage : m
+                  )
+                );
+
+                // Fixed: Removed the errant '+' operator
+                setConversations((prev) =>
+                  prev.map((conv) =>
+                    conv.id === conversationId
+                      ? {
+                          ...conv,
+                          messages: (conv.messages || []).map((m) =>
+                            m.id === assistantMessage.id
+                              ? updatedAssistantMessage
+                              : m
+                          ),
+                        }
+                      : conv
+                  )
+                );
+              }
+            } catch (parseError) {
+              console.warn(
+                "Failed to parse streaming chunk:",
+                payload,
+                parseError
               );
-              +setConversations((prev) =>
-                prev.map((conv) =>
-                  conv.id === conversationId
-                    ? {
-                        ...conv,
-                        messages: (conv.messages || []).map((m) =>
-                          m.id === assistantMessage.id
-                            ? updatedAssistantMessage
-                            : m
-                        ),
-                      }
-                    : conv
-                )
-              );
-            } catch {
-              /* ignore */
             }
           }
         }
       }
     } catch (err) {
-      console.error(err);
-      setIsLoading(false);
+      console.error("Streaming error:", err);
+
+      // Add error message to chat
+      const errorMessage: ChatMessage = {
+        id: uuidv4(),
+        role: "assistant",
+        content: "Sorry, I encountered an error. Please try again.",
+        timestamp: new Date(),
+      };
+
+      setChatMessages((prev) => [...prev, errorMessage]);
     } finally {
+      setIsLoading(false);
       setIsStreaming(false);
     }
   };
+
+  // const sendMessage = async (content: string) => {
+  //   if (!content.trim()) return;
+
+  //   const userMessage: ChatMessage = {
+  //     id: uuidv4(),
+  //     role: "user",
+  //     content: content.trim(),
+  //     timestamp: new Date(),
+  //   };
+
+  //   let conversationId = selectedConversationId;
+
+  //   // If no conversation is selected, create a new one
+  //   if (!conversationId) {
+  //     const newId = Date.now();
+  //     const newConversation: Conversation = {
+  //       id: newId,
+  //       title: content.trim().split(" ").slice(0, 5).join(" "),
+  //       date: new Date(),
+  //       messages: [userMessage],
+  //     };
+  //     setConversations((prev) => [newConversation, ...prev]);
+  //     setSelectedConversationId(newId);
+  //     setChatMessages([userMessage]);
+  //     conversationId = newId;
+  //   } else {
+  //     // Add user message to existing conversation
+  //     setChatMessages((prev) => [...prev, userMessage]);
+  //     setConversations((prev) =>
+  //       prev.map((conv) =>
+  //         conv.id === conversationId
+  //           ? { ...conv, messages: [...(conv.messages || []), userMessage] }
+  //           : conv
+  //       )
+  //     );
+  //   }
+
+  //   setIsLoading(true);
+  //   setHasActiveConversation(true);
+
+  //   try {
+  //     const res = await fetch("/api/copilot/gemini", {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({
+  //         message: content,
+  //         sessionId,
+  //       }),
+  //     });
+
+  //     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  //     const reader = res.body!.getReader();
+  //     const decoder = new TextDecoder("utf-8");
+  //     let assistantText = "";
+  //     let firstChunk = true;
+
+  //     const assistantMessage: ChatMessage = {
+  //       id: uuidv4(),
+  //       role: "assistant",
+  //       content: "",
+  //       timestamp: new Date(),
+  //     };
+
+  //     setChatMessages((prev) => [...prev, assistantMessage]);
+
+  //     // also push it into the conversation so it persists
+  //     setConversations((prev) =>
+  //       prev.map((conv) =>
+  //         conv.id === conversationId
+  //           ? {
+  //               ...conv,
+  //               messages: [...(conv.messages || []), assistantMessage],
+  //             }
+  //           : conv
+  //       )
+  //     );
+  //     setIsStreaming(true);
+  //     while (true) {
+  //       const { done, value } = await reader.read();
+  //       if (done) break;
+
+  //       if (firstChunk) {
+  //         setIsLoading(false);
+  //         firstChunk = false;
+  //       }
+
+  //       const chunk = decoder.decode(value, { stream: true });
+  //       const lines = chunk.split("\n");
+
+  //       for (const line of lines) {
+  //         if (line.startsWith("data: ")) {
+  //           const payload = line.slice(6);
+  //           if (payload === "[DONE]") break;
+  //           try {
+  //             const { text } = JSON.parse(payload);
+  //             assistantText += text;
+  //             // setChatMessages((prev) =>
+  //             //   prev.map((m, idx) =>
+  //             //     idx === assistantIdx ? { ...m, content: assistantText } : m
+  //             //   )
+  //             // );
+
+  //             // write both to local state AND to the conversation record
+  //             const updatedAssistantMessage = {
+  //               ...assistantMessage,
+  //               content: assistantText,
+  //             };
+
+  //             setChatMessages((prev) =>
+  //               prev.map((m) =>
+  //                 m.id === assistantMessage.id ? updatedAssistantMessage : m
+  //               )
+  //             );
+  //             +setConversations((prev) =>
+  //               prev.map((conv) =>
+  //                 conv.id === conversationId
+  //                   ? {
+  //                       ...conv,
+  //                       messages: (conv.messages || []).map((m) =>
+  //                         m.id === assistantMessage.id
+  //                           ? updatedAssistantMessage
+  //                           : m
+  //                       ),
+  //                     }
+  //                   : conv
+  //               )
+  //             );
+  //           } catch {
+  //             /* ignore */
+  //           }
+  //         }
+  //       }
+  //     }
+  //   } catch (err) {
+  //     console.error(err);
+  //     setIsLoading(false);
+  //   } finally {
+  //     setIsStreaming(false);
+  //   }
+  // };
 
   const createNewChat = () => {
     setChatMessages([]);
@@ -511,8 +563,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   );
 
   const suggestions = [
-    "How does AI work?",
-    "Are black holes real?",
+    "What are the active conditions of this patient?",
+    "What active medications is this patient on?",
+    "Give me a summary about this patient",
     'How many Rs are in the word "strawberry"?',
     "What is the meaning of life?",
   ];
